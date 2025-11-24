@@ -1,0 +1,90 @@
+[
+  {
+    "name": "RawDataSource1",
+    "alternativeName": "DataStream_A",
+    "dependencies": [],
+    "isRaw": true,
+    "isPersisted": false,
+    "type": "string"
+  },
+  {
+    "name": "RawDataSource2",
+    "alternativeName": "DataStream_B",
+    "dependencies": [],
+    "isRaw": true,
+    "isPersisted": false,
+    "type": "integer"
+  },
+  {
+    "name": "RawDataSource3",
+    "alternativeName": "DataStream_C",
+    "dependencies": [],
+    "isRaw": true,
+    "isPersisted": false,
+    "type": "floating_point"
+  },
+  {
+    "name": "CleanedData1",
+    "alternativeName": "Cleansed_A",
+    "dependencies": ["RawDataSource1"],
+    "isRaw": false,
+    "isPersisted": true,
+    "type": "string"
+  },
+  {
+    "name": "CleanedData2",
+    "alternativeName": "Cleansed_B",
+    "dependencies": ["RawDataSource2"],
+    "isRaw": false,
+    "isPersisted": true,
+    "type": "integer"
+  },
+  {
+    "name": "TransformedData1",
+    "alternativeName": "Transform_AB",
+    "dependencies": ["CleanedData1", "CleanedData2"],
+    "isRaw": false,
+    "isPersisted": false,
+    "type": "complex"
+  },
+  {
+    "name": "TransformedData2",
+    "alternativeName": "Transform_BC",
+    "dependencies": ["CleanedData2", "RawDataSource3"],
+    "isRaw": false,
+    "isPersisted": false,
+    "type": "floating_point"
+  },
+  {
+    "name": "AggregatedMetrics",
+    "alternativeName": "Agg_Metrics",
+    "dependencies": ["TransformedData1", "TransformedData2"],
+    "isRaw": false,
+    "isPersisted": true,
+    "type": "complex"
+  },
+  {
+    "name": "DailyReport",
+    "alternativeName": "Report_Daily",
+    "dependencies": ["AggregatedMetrics"],
+    "isRaw": false,
+    "isPersisted": false,
+    "type": "string"
+  },
+  {
+    "name": "WeeklyReport",
+    "alternativeName": "Report_Weekly",
+    "dependencies": ["AggregatedMetrics"],
+    "isRaw": false,
+    "isPersisted": false,
+    "type": "string"
+  },
+  {
+    "name": "Dashboard",
+    "alternativeName": "Live_Dashboard",
+    "dependencies": ["DailyReport", "WeeklyReport", "TransformedData1"],
+    "isRaw": false,
+    "isPersisted": false,
+    "type": "boolean"
+  }
+]
