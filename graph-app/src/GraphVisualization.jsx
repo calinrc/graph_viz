@@ -8,7 +8,13 @@ const NODE_COLORS = {
   computed: '#4285f4'       // Blue for computed nodes (neither leaf nor stored)
 };
 
-const GraphVisualization = forwardRef(({ data }, ref) => {
+const GraphVisualization = forwardRef(({
+  data,
+  selectionMode = false,
+  selectedNodes = new Set(),
+  targetNode = null,
+  onNodeClick: onNodeClickProp = null
+}, ref) => {
   const fgRef = useRef();
   const [highlightNodes, setHighlightNodes] = useState(new Set());
   const [highlightLinks, setHighlightLinks] = useState(new Set());
@@ -72,11 +78,17 @@ const GraphVisualization = forwardRef(({ data }, ref) => {
   }, [data]);
 
   const handleNodeClick = useCallback((node) => {
-    if (fgRef.current) {
-      fgRef.current.centerAt(node.x, node.y, 1000);
-      fgRef.current.zoom(3, 1000);
+    // In selection mode, call the custom callback
+    if (selectionMode && onNodeClickProp) {
+      onNodeClickProp(node);
+    } else {
+      // Default behavior: center and zoom
+      if (fgRef.current) {
+        fgRef.current.centerAt(node.x, node.y, 1000);
+        fgRef.current.zoom(3, 1000);
+      }
     }
-  }, []);
+  }, [selectionMode, onNodeClickProp]);
 
   const paintNode = useCallback((node, ctx, globalScale) => {
     const fontSize = 12 / globalScale;
@@ -89,14 +101,44 @@ const GraphVisualization = forwardRef(({ data }, ref) => {
     // Get dynamic node radius based on dependent count
     const nodeRadius = getNodeRadius(node);
 
+    // Check selection state
+    const isSelected = selectionMode && selectedNodes.has(node.name);
+    const isTarget = selectionMode && targetNode === node.name;
+
     // Draw node circle
     ctx.fillStyle = nodeColor;
     ctx.beginPath();
     ctx.arc(node.x, node.y, nodeRadius, 0, 2 * Math.PI, false);
     ctx.fill();
 
-    // Add border for highlighted nodes
-    if (isHighlighted) {
+    // Add border for highlighted nodes or selection state
+    if (isTarget) {
+      // Gold border for target node
+      ctx.strokeStyle = '#fbbc04';
+      ctx.lineWidth = 3 / globalScale;
+      ctx.stroke();
+
+      // Draw "T" badge
+      ctx.fillStyle = '#fbbc04';
+      ctx.font = `bold ${fontSize * 1.2}px Sans-Serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('T', node.x, node.y);
+    } else if (isSelected) {
+      // Blue border for selected nodes
+      ctx.strokeStyle = '#4285f4';
+      ctx.lineWidth = 2.5 / globalScale;
+      ctx.stroke();
+
+      // Draw checkmark
+      ctx.strokeStyle = '#4285f4';
+      ctx.lineWidth = 1.5 / globalScale;
+      ctx.beginPath();
+      ctx.moveTo(node.x - nodeRadius/3, node.y);
+      ctx.lineTo(node.x - nodeRadius/6, node.y + nodeRadius/3);
+      ctx.lineTo(node.x + nodeRadius/3, node.y - nodeRadius/3);
+      ctx.stroke();
+    } else if (isHighlighted) {
       ctx.strokeStyle = '#333';
       ctx.lineWidth = 1.5 / globalScale;
       ctx.stroke();
@@ -117,7 +159,7 @@ const GraphVisualization = forwardRef(({ data }, ref) => {
         ctx.fillText(`(${node.alternativeName})`, node.x, node.y + textOffsetY + 10);
       }
     }
-  }, [highlightNodes, getNodeRadius]);
+  }, [highlightNodes, getNodeRadius, selectionMode, selectedNodes, targetNode]);
 
   const paintLink = useCallback((link, ctx, globalScale) => {
     const isHighlighted = highlightLinks.size === 0 || highlightLinks.has(link);

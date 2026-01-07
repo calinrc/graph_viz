@@ -3,6 +3,7 @@ import GraphVisualization from './GraphVisualization'
 import DataLoader from './DataLoader'
 import SearchBar from './SearchBar'
 import AddNodeModal from './AddNodeModal'
+import MLWizard from './components/wizard/MLWizard'
 import { convertToGraphData, generateSampleUserData } from './utils/dataAdapter'
 import './App.css'
 
@@ -11,6 +12,7 @@ function App() {
   const [graphKey, setGraphKey] = useState(0)
   const [customData, setCustomData] = useState(null)
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+  const [isWizardOpen, setIsWizardOpen] = useState(false)
   const [isLoadingFromApi, setIsLoadingFromApi] = useState(false)
   const [apiError, setApiError] = useState(null)
   const graphRef = useRef()
@@ -190,6 +192,25 @@ function App() {
             GET /nodes/info
           </div>
         </div>
+
+        <div style={{ marginTop: '15px', paddingTop: '15px', borderTop: '1px solid #ddd' }}>
+          <button
+            onClick={() => setIsWizardOpen(true)}
+            style={{
+              width: '100%',
+              padding: '8px',
+              fontSize: '12px',
+              cursor: 'pointer',
+              background: '#fbbc04',
+              color: '#333',
+              border: 'none',
+              borderRadius: '4px',
+              fontWeight: 'bold'
+            }}
+          >
+            Configure ML Models
+          </button>
+        </div>
       </div>
 
       <SearchBar nodes={graphData.nodes} onNodeSelect={handleNodeSelect} />
@@ -234,6 +255,12 @@ function App() {
         onClose={() => setIsAddModalOpen(false)}
         onAdd={handleAddNode}
         existingNodes={userNodes}
+      />
+
+      <MLWizard
+        isOpen={isWizardOpen}
+        onClose={() => setIsWizardOpen(false)}
+        allNodes={userNodes}
       />
 
       <GraphVisualization ref={graphRef} key={graphKey} data={graphData} />
